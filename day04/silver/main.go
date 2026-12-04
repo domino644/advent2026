@@ -4,29 +4,52 @@ import (
 	"bufio"
 	"fmt"
 	"log"
-	"math"
 	"os"
-	"strings"
 )
 
 func main() {
-	instructions := readFile("day04/silver/example.txt")
+	instructions := readFile("day04/silver/input.txt")
 	minIns := 0
 	for _, ins := range instructions {
 		si := shortestInstruction(ins)
 		minIns += len(si)
 		fmt.Printf("%s %s %d\n", ins, si, len(si))
 	}
+
+	fmt.Printf("minimum instructions: %d\n", minIns)
 }
 
 func shortestInstruction(barcode string) string {
 	N := len(barcode)
 	for i := range barcode {
-		pattern := putInstructions(barcode, barcode[:i+1])
-		patternLen := float64(i + 1)
-		r := int(math.Ceil(float64(N) / float64(patternLen)))
-		outcome := strings.Repeat(pattern, r)
-		if outcome[:N] == barcode {
+		pattern := barcode[:i+1]
+		patternLen := i + 1
+
+		isShortestPattern := true
+		for ip, p := range pattern {
+			it := ip
+
+			seenChar := p
+			if seenChar == '?' {
+				seenChar = ' '
+			}
+			for it < N {
+				if barcode[it] != byte(seenChar) && barcode[it] != '?' {
+					if seenChar == ' ' {
+						seenChar = rune(barcode[it])
+					} else {
+						isShortestPattern = false
+						break
+					}
+
+				}
+				it += patternLen
+			}
+			if !isShortestPattern {
+				break
+			}
+		}
+		if isShortestPattern {
 			return pattern
 		}
 	}
