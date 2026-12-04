@@ -38,10 +38,8 @@ func solve(ids []int) int {
 	sort.SliceStable(keys, func(i, j int) bool {
 		return counter[keys[i]] > counter[keys[j]]
 	})
-	keysLen := len(keys)
 
-	// return keys[0] * keys[1] * keys[2]
-	return keys[keysLen-1] * keys[keysLen-2] * keys[keysLen-3]
+	return keys[0] * keys[1] * keys[2]
 }
 
 func readFile(name string) []int {
