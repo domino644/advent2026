@@ -11,6 +11,12 @@ import (
 	"strings"
 )
 
+// 4--9--2
+// |  |  |
+// 1--6--5
+// |  |  |
+// 3--8--7
+
 type Queue struct {
 	items []int
 }
@@ -32,23 +38,18 @@ func (s Queue) Empty() bool {
 }
 
 func main() {
-	g := readFile("day06/silver/input.txt")
-	mat := createAdjencyMatrix(g)
-	center := solve(mat)
-
+	g := readFile("day06/silver/example.txt")
+	fillGraph(&g)
+	fmt.Println(g)
+	center := solve(g)
 	fmt.Println(center)
 }
 
-func solve(g [][]int) int {
-	N := len(g)
+func solve(g map[int][]int) int {
 	corners := make([]int, 4)
 	i := 0
 	for u, neighbours := range g {
-		sum := 0
-		for _, n := range neighbours {
-			sum += n
-		}
-		if sum == 2 {
+		if len(neighbours) == 2 {
 			corners[i] = u
 			i++
 		}
@@ -66,8 +67,8 @@ func solve(g [][]int) int {
 
 	distY := bfs(g, closestCorner)
 
-	coords := make([][]int, N)
-	for i := range coords {
+	coords := make(map[int][]int)
+	for i := range g {
 		coords[i] = []int{distX[i], distY[i]}
 	}
 
@@ -77,7 +78,6 @@ func solve(g [][]int) int {
 
 	for i, co := range coords {
 		sum := co[0] + co[1]
-		fmt.Printf("sum=%d+%d=%d\n", sum, co[0], co[1])
 		if smallestSum > sum {
 			smallestSum = sum
 		}
@@ -94,26 +94,28 @@ func solve(g [][]int) int {
 		})
 	}
 
-	firstRow := rowMap[smallestSum]
-	a := len(firstRow)
-	r := a / 2
-	middleRow := rowMap[smallestSum+r*2]
+	fmt.Println(rowMap)
 
-	return middleRow[r] + 1
+	M := len(rowMap) / 2
+	targetRow := rowMap[smallestSum+(M*2)]
+	return targetRow[len(targetRow)/2]
 }
 
-func bfs(g [][]int, s int) []int {
-	dist := make([]int, len(g))
-	visited := make([]bool, len(g))
+func bfs(g map[int][]int, s int) map[int]int {
+	dist := make(map[int]int)
+	visited := make(map[int]bool)
+	for u := range g {
+		dist[u] = 0
+		visited[u] = false
+	}
 	queue := Queue{}
-	dist[s] = 0
 	visited[s] = true
 	queue.Add(s)
 
 	for !queue.Empty() {
 		u := queue.Pop()
-		for v := range g[u] {
-			if !visited[v] && g[u][v] == 1 {
+		for _, v := range g[u] {
+			if !visited[v] {
 				dist[v] = dist[u] + 1
 				visited[v] = true
 				queue.Add(v)
@@ -124,34 +126,17 @@ func bfs(g [][]int, s int) []int {
 	return dist
 }
 
-func createAdjencyMatrix(g map[int][]int) [][]int {
-	seen := make(map[int]bool)
-	for u, vs := range g {
-		if _, ok := seen[u]; !ok {
-			seen[u] = true
-		}
+func fillGraph(g *map[int][]int) {
+	for u, vs := range *g {
 		for _, v := range vs {
-			if _, ok := seen[v]; !ok {
-				seen[v] = true
+			vd, ok := (*g)[v]
+			if !ok {
+				(*g)[v] = []int{u}
+			} else if !slices.Contains(vd, u) {
+				(*g)[v] = append(vd, u)
 			}
 		}
 	}
-	N := len(seen)
-
-	matrix := make([][]int, N)
-	for i := range N {
-		row := make([]int, N)
-		matrix[i] = row
-	}
-
-	for u, vs := range g {
-		for _, v := range vs {
-			matrix[u-1][v-1] = 1
-			matrix[v-1][u-1] = 1
-		}
-	}
-
-	return matrix
 }
 
 func readFile(name string) map[int][]int {
@@ -186,11 +171,4 @@ func readFile(name string) map[int][]int {
 	}
 
 	return graph
-}
-
-func printMat[T any](m [][]T) {
-	for i, row := range m {
-		fmt.Printf("%d: ", i)
-		fmt.Println(row)
-	}
 }
