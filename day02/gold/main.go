@@ -7,7 +7,6 @@ import (
 	"os"
 )
 
-const pattern string = "roygbv"
 const patternLen int = 6
 
 var positions = map[rune]int{
@@ -107,5 +106,10 @@ func readProgram(name string) string {
 		text := scanner.Text()
 		output += text
 	}
+
+	if err := scanner.Err(); err != nil {
+		log.Panicln(err)
+	}
+
 	return output
 }

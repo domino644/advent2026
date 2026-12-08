@@ -8,7 +8,6 @@ import (
 )
 
 const tree = '#'
-const ground = '.'
 
 func main() {
 	forest := readFile("day03/silver/input.txt")
@@ -64,6 +63,10 @@ func readFile(name string) [][]rune {
 		text := scanner.Text()
 		runes := []rune(text)
 		forest = append(forest, runes)
+	}
+
+	if err := scanner.Err(); err != nil {
+		log.Panicln(err)
 	}
 
 	return forest
