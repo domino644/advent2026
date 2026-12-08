@@ -26,7 +26,7 @@ func solve(functions []func(s int) int) int {
 	}
 
 	output := 0
-	for k, _ := range set {
+	for k := range set {
 		output += k
 	}
 
@@ -226,6 +226,10 @@ func readFile(name string) []string {
 	for scanner.Scan() {
 		text := scanner.Text()
 		output = strings.Split(text, " ")
+	}
+
+	if err := scanner.Err(); err != nil {
+		log.Panicln(err)
 	}
 
 	return output

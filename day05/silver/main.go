@@ -19,7 +19,7 @@ func main() {
 
 func solve(functions []func(s int) int) int {
 	set := make(map[int]int)
-	variations := variations(len(functions), 3)
+	variations := variations(len(functions))
 
 	for _, v := range variations {
 		f1, f2, f3 := functions[v[0]], functions[v[1]], functions[v[2]]
@@ -32,18 +32,18 @@ func solve(functions []func(s int) int) int {
 	}
 
 	output := 0
-	for k, _ := range set {
+	for k := range set {
 		output += k
 	}
 
 	return output
 }
 
-func variations(n, k int) [][]int {
+func variations(n int) [][]int {
 	output := [][]int{}
-	for x := 0; x < n; x++ {
-		for y := 0; y < n; y++ {
-			for z := 0; z < n; z++ {
+	for x := range n {
+		for y := range n {
+			for z := range n {
 				output = append(output, []int{x, y, z})
 			}
 		}
@@ -208,6 +208,10 @@ func readFile(name string) []string {
 	for scanner.Scan() {
 		text := scanner.Text()
 		output = strings.Split(text, " ")
+	}
+
+	if err := scanner.Err(); err != nil {
+		log.Panicln(err)
 	}
 
 	return output

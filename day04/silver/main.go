@@ -71,5 +71,9 @@ func readFile(name string) []string {
 		output = append(output, text)
 	}
 
+	if err := scanner.Err(); err != nil {
+		log.Panicln(err)
+	}
+
 	return output
 }

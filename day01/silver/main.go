@@ -10,7 +10,7 @@ import (
 )
 
 func main() {
-	ids := readFile("day01/input.txt")
+	ids := readFile("day01/silver/input.txt")
 
 	result := solve(ids)
 
@@ -58,6 +58,10 @@ func readFile(name string) []int {
 			log.Panicln(err)
 		}
 		data = append(data, converted)
+	}
+
+	if err := scanner.Err(); err != nil {
+		log.Panicln(err)
 	}
 
 	return data
