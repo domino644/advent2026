@@ -40,14 +40,14 @@ func (s Queue) Empty() bool {
 func main() {
 	g := readFile("day06/gold/input.txt")
 	// targetCoords := map[int][2]int{
-	// 	1: [2]int{11, 20},
-	// 	2: [2]int{10, 22},
-	// 	3: [2]int{12, 20},
+	// 	1: {11, 20},
+	// 	2: {10, 22},
+	// 	3: {12, 20},
 	// }
 	targetCoords := map[int][2]int{
-		1: [2]int{47, 30},
-		2: [2]int{29, 59},
-		3: [2]int{56, 35},
+		1: {47, 30},
+		2: {29, 59},
+		3: {56, 35},
 	}
 	fillGraph(&g)
 	grid := createGrid(g)
@@ -210,12 +210,10 @@ func fillGraph(g *map[int][]int) {
 
 func readFile(name string) map[int][]int {
 	f, err := os.Open(name)
-
-	defer f.Close()
-
 	if err != nil {
 		log.Panicln(err)
 	}
+	defer f.Close()
 
 	scanner := bufio.NewScanner(f)
 	graph := make(map[int][]int)
@@ -239,11 +237,9 @@ func readFile(name string) map[int][]int {
 		graph[vi] = append(graph[vi], uis...)
 	}
 
-	return graph
-}
-
-func printMat(mat [][]int) {
-	for _, row := range mat {
-		fmt.Println(row)
+	if err := scanner.Err(); err != nil {
+		log.Panicln(err)
 	}
+
+	return graph
 }
