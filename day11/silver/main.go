@@ -19,9 +19,7 @@ func main() {
 
 func solve(instructions []func(acc int) int, acc int) int {
 	for _, ins := range instructions {
-		fmt.Printf("Before: %d, ", acc)
 		after := ins(acc)
-		fmt.Printf("After: %d\n", after)
 		acc = after
 	}
 	return acc
